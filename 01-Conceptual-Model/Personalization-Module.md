@@ -1,26 +1,45 @@
- # Personalization & Recommendations Module
+# Personalization & Recommendations
 
 **Responsible student:** Meneta Zenelaj
 
-## Module Description
+## 1. Problem Definition
 
-This module focuses on providing personalized lifestyle content based on individual reader preferences.
+Readers often encounter lifestyle content that does not match their individual interests, needs or budget. This makes it difficult to identify relevant information and organize useful articles for future access.
 
-## Problem Addressed
+## 2. Module Objective
 
-Readers often receive content that does not match their interests, making it difficult to find relevant information.
+The objective of this module is to improve content relevance by providing personalized article recommendations based on reader preferences and enabling readers to organize their saved content.
 
-## Main Responsibilities
+## 3. Module Responsibilities
 
-- Manage reader preferences and interests.
-- Provide personalized article recommendations.
-- Allow readers to save relevant articles.
-- Organize saved articles into personal collections.
+- Managing reader preferences and interests.
+- Considering individual skin types and budget ranges.
+- Matching reader preferences with article characteristics.
+- Generating personalized article recommendations.
+- Ranking recommendations based on relevance.
+- Allowing readers to save relevant articles.
+- Organizing saved articles into personal collections.
 
-## Module Collaboration
+## 4. Main Conceptual Classes
 
-This module interacts with the Content Management & Discovery module to access published articles and categories.
+| Class | Responsibility |
+|---|---|
+| Reader | Represents a user who explores and receives personalized content. |
+| Preference | Stores individual interests, skin type and budget preferences. |
+| Recommendation | Represents a personalized article suggestion with a relevance score. |
+| Collection | Organizes articles saved by a reader. |
+| SavedArticle | Represents an article saved within a personal collection. |
 
-## Development Status
+## 5. Module Interaction
 
-Conceptual model in progress.
+The Personalization & Recommendations module interacts with the Content Management & Discovery module to access published articles and their characteristics.
+
+Reader preferences are compared with article categories, target skin types and budget ranges to generate relevant recommendations.
+
+The module depends on structured content provided by the Content Management & Discovery module.
+
+## 6. Expected Outcome
+
+The module aims to reduce exposure to irrelevant content, minimize the time spent searching for suitable articles and improve the overall content discovery experience through personalization and personal collections.
+
+
