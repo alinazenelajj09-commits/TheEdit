@@ -38,10 +38,24 @@ The Article and Category entities belong to the Content Management & Discovery m
 Published article information is accessed through the IPublishedContent interface rather than through direct access to the database.
 
 ### 3.2 Content Management & Discovery
-
 **Responsible Team Member:** Alina Zenelaj
 
-The conceptual-to-architectural mapping for this module will be added by the responsible team member.
+The conceptual entities associated with the Content Management & Discovery module are mapped to architectural components according to their functional responsibilities.
+
+| Conceptual Entity | Business Logic Component | Data Access Component | Architectural Responsibility |
+|---|---|---|---|
+| Editor | Authentication & Authorization Service (shared) | User Repository (shared) | Identification and authorized access to content management functionality. |
+| Article | Article Management Service, Content Validation Service, Publication Service, Content Discovery Service | Article Repository | Creation, modification, validation, publication, retrieval, and discovery of lifestyle articles. |
+| Category | Article Management Service, Content Validation Service, Content Discovery Service | Category Repository | Article categorization, category validation, and category-based content discovery. |
+
+The User entity represents the shared conceptual foundation for both Editor and Reader. Authentication and authorization are implemented through shared architectural components.
+
+The Article entity also supports the Personalization & Recommendations module by providing published content through the IPublishedContent interface.
+
+The Category entity establishes a conceptual connection between content organization and reader preferences.
+
+This mapping maintains consistency between the conceptual model and the architectural model while preserving the separation of responsibilities between the two functional modules.
+
 
 ## 4. Functional Requirements to Architectural Components
 
@@ -66,7 +80,22 @@ The Collection Management Service coordinates operations related to personal col
 
 **Responsible Team Member:** Alina Zenelaj
 
-The functional requirement mapping for this module will be added by the responsible team member.
+| Requirement ID | Functional Requirement | Architectural Component |
+|---|---|---|
+| FR01 | Article Management | Article Management UI, Article Management Service, Article Repository |
+| FR02 | Content Categorization | Article Management UI, Article Management Service, Category Repository |
+| FR03 | Content Validation | Article Management UI, Content Validation Service, Category Repository |
+| FR04 | Content Publication | Article Management UI, Publication Service, Article Repository |
+| FR05 | Content Discovery | Content Discovery UI, Content Discovery Service, Article Repository, Category Repository |
+| FR06 | Content Provision | Article Repository, IPublishedContent |
+
+This mapping demonstrates how the functional requirements of the Content Management & Discovery module are distributed across the Presentation, Business Logic, and Data Access layers.
+
+The Article Management Service coordinates article creation, modification, and categorization, while the Content Validation Service evaluates article information against defined validation rules.
+
+The Publication Service controls article availability, and the Content Discovery Service supports the search and filtering of published articles.
+
+The IPublishedContent interface enables the Personalization & Recommendations module to retrieve published content without directly accessing the database.
 
 ### 4.3 Shared Functional Requirements
 
