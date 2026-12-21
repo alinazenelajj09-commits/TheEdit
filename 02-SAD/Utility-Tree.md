@@ -32,17 +32,22 @@ The following prioritization scale is used:
 
 **Responsible Team Member:** Alina Zenelaj
 
-The quality attribute scenarios for this module will be added by the responsible team member.
+| ID | Quality Attribute | Scenario | Importance | Difficulty |
+|---|---|---|---|---|
+| QS03 | Performance | Published article search and filtering return results within two seconds under defined prototype conditions. | H | M |
+| QS04 | Maintainability | Modify content validation rules without changing the Recommendation Engine or presentation components. | H | M |
 
 ## 3. Utility Tree Structure
 
 - Utility
   - Performance
     - QS01: Personalized recommendation generation (H, M)
+    - QS03: Efficient article search and filtering (H, M)
   - Modifiability
     - QS02: Modification of recommendation rules (H, M)
+  - Maintainability
+    - QS04: Independent modification of content validation rules (H, M)
 
-The utility tree will be extended with the scenarios of the Content Management & Discovery module.
 
 ## 4. Detailed Quality Attribute Scenarios
 
@@ -112,6 +117,73 @@ The affected components will be reviewed, and integration tests will verify that
 
 **Difficulty:** Medium
 
+### 4.3 QS03 – Performance
+
+**Responsible Team Member:** Alina Zenelaj
+
+**Related Requirement:** NFR01 – Performance
+
+| Scenario Element | Description |
+|---|---|
+| Source | Reader |
+| Stimulus | The reader submits a search request or selects filtering criteria. |
+| Environment | Normal system operation under defined prototype test conditions. |
+| Artifact | Content Discovery UI, Content Discovery Service, Article Repository and Category Repository. |
+| Response | The system retrieves matching published articles and displays the results without modifying stored content. |
+| Response Measure | Search results are displayed within two seconds. |
+
+**Proposed Test Conditions:**
+
+- A database containing 1,000 articles.
+- One active reader performing search and filtering operations.
+- Normal local prototype operation.
+- Twenty representative search requests.
+
+**Architectural Support:**
+
+The Content Discovery UI forwards search and filtering requests to the Content Discovery Service.
+
+The service retrieves the required information through the Article Repository and Category Repository.
+
+This separation allows retrieval operations to be optimized without directly changing presentation components.
+
+**Importance:** High
+
+Article discovery is a central function of THE EDIT. Slow search operations would negatively affect the reader experience.
+
+**Difficulty:** Medium
+
+Meeting the response-time objective requires efficient retrieval, filtering, and database access.
+
+### 4.4 QS04 – Maintainability
+
+**Responsible Team Member:** Alina Zenelaj
+
+**Related Requirement:** NFR04 – Maintainability
+
+| Scenario Element | Description |
+|---|---|
+| Source | Developer |
+| Stimulus | A new mandatory article validation rule is introduced. |
+| Environment | Planned system maintenance. |
+| Artifact | Content Validation Service. |
+| Response | The validation rule is updated while preserving existing component interfaces and recommendation functionality. |
+| Response Measure | The change is completed within four working hours without modifying the Recommendation Engine or presentation components. Existing regression tests must pass. |
+
+**Architectural Support:**
+
+Content validation responsibilities are assigned to the Content Validation Service within the Business Logic Layer.
+
+The separation of validation, publication, and recommendation responsibilities limits the impact of changes across the system.
+
+**Importance:** High
+
+Content requirements may evolve as new editorial standards are introduced.
+
+**Difficulty:** Medium
+
+The change requires modification and testing of business rules while maintaining compatibility with existing operations.
+
 ## 5. Architectural Implications
 
 The selected quality attribute scenarios highlight the importance of:
@@ -130,6 +202,8 @@ The actual achievement of these quality objectives must be verified during imple
 
 The utility tree connects the quality requirements of THE EDIT with measurable architectural scenarios.
 
-The initial scenarios focus on the performance and modifiability of the Personalization & Recommendations module.
+The four scenarios cover both functional modules and address performance, modifiability, and maintainability.
 
-The utility tree will be completed after the integration of the Content Management & Discovery scenarios and a joint review of their priorities.
+The selected architecture provides a foundation for achieving these quality objectives. Their achievement will be verified during implementation and testing.
+
+The scenario priorities and proposed evaluation criteria should be reviewed jointly by both team members.
