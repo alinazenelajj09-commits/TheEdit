@@ -4,7 +4,7 @@
 **Project:** THE EDIT – A Curated Lifestyle Platform for Women  
 **Responsible Team Member:** Alina Zenelaj  
 **Design Phase:** Detailed Design Document (DDD)  
-**Module:** Content Management & Discovery  
+**Module:** Content Management & Discovery
 
 ---
 
@@ -113,17 +113,19 @@ The architectural components defined during the Software Architecture Design pha
 
 | SAD Component | DDD Class | Responsibility |
 |---|---|---|
+| Content Management Facade | ContentManagementFacade | Coordinates editorial business services. |
 | Article Management Service | ArticleManagementService | Manages article lifecycle operations. |
 | Content Validation Service | ContentValidationService | Validates article information. |
 | Publication Service | PublicationService | Controls publication status. |
 | Content Discovery Service | ContentDiscoveryService | Supports searching, filtering and article retrieval. |
-| Editorial Service Coordination | ContentManagementFacade | Coordinates editorial business services. |
 
-ContentManagementFacade is introduced during detailed design as a structural refinement of the original architectural components.
+ContentManagementFacade was introduced during detailed design as a structural refinement of the original architectural components.
+
+The refined SAD documentation incorporates the facade and its internal collaborations.
 
 It does not replace the existing services or introduce an additional architectural layer.
 
-The original SAD model must be updated to represent the facade and its internal collaborations.
+The interpretation of internal same-layer collaborations remains subject to confirmation against the project architecture constraints.
 
 ### 5.3 Data Access Layer
 
@@ -172,15 +174,26 @@ The application classes are organized according to the package structure defined
 
 ### 6.4 Domain Class Organization
 
-The domain classes User, Editor, Article and Category represent business entities rather than an additional architectural service layer.
+The domain classes represent business entities rather than an additional architectural service layer.
 
-User is shared between both functional modules.
+According to the refined System Package Structure, the proposed domain class organization is:
 
-Article and Category are owned by the Content Management & Discovery module but are also required by the Personalization & Recommendations module.
+| Domain Class | Package | Ownership |
+|---|---|---|
+| User | theedit.shared.domain | Shared |
+| Editor | theedit.content.domain | Content Management |
+| Article | theedit.content.domain | Content Management |
+| Category | theedit.content.domain | Content Management |
 
-Their final package locations must be coordinated with the shared package structure before implementation.
+User provides the common domain foundation for Editor and Reader.
 
-Domain model references must not introduce reverse dependencies between application service layers.
+Article and Category are owned by the Content Management & Discovery module but are also referenced by the Personalization & Recommendations module.
+
+The content domain package depends on the shared domain package through the inheritance relationship between Editor and User.
+
+Domain classes do not depend on presentation components, business services or repositories.
+
+The proposed package organization must be confirmed jointly before implementation.
 
 ## 7. Architectural Dependency Mapping
 
@@ -202,7 +215,7 @@ The detailed design refines architectural dependencies into collaborations betwe
 
 ArticleRepository realizes the IPublishedContent interface.
 
-The facade coordinates components within the same business logic layer.
+The facade coordinates components within the same Business Logic Layer.
 
 Presentation components do not communicate directly with repositories or the database.
 
@@ -287,13 +300,17 @@ Editorial operations must obtain the user identity from the authenticated sessio
 | Requirement | Supporting Design Elements | Expected Contribution |
 |---|---|---|
 | NFR01 – Performance | ContentDiscoveryService, ArticleRepository | Efficient published article retrieval and filtering. |
-| NFR02 – Modifiability | ContentManagementFacade, ContentValidationService | Internal business rules can evolve with limited impact on clients. |
+| NFR02 – Modifiability | ContentManagementFacade, ContentValidationService, IPublishedContent | Separation of editorial rules from recommendation processing. |
 | NFR03 – Security | Shared authorization, ContentManagementFacade | Protection of editorial operations. |
 | NFR04 – Maintainability | Facade Pattern, separated business services | Clear responsibilities and simplified coordination. |
 | NFR05 – Usability | ArticleManagementUI, ContentDiscoveryUI | Accessible editorial and discovery workflows. |
 | NFR06 – Reliability | ArticleRepository, PublicationService | Consistent persistence and publication status. |
 | NFR07 – Scalability | ArticleRepository, CategoryRepository | Support for increasing content and category volumes. |
 | NFR08 – Testability | Independent business services and facade | Separate testing of business rules and coordinated workflows. |
+
+The contributions of the Content Management & Discovery module to NFR02, NFR03 and NFR06 are complementary.
+
+Recommendation modifiability, reader-specific data protection and persistence of personal collections are addressed primarily by the Personalization & Recommendations module.
 
 These mappings identify design elements intended to support the quality objectives.
 
@@ -365,7 +382,32 @@ CollectionManagementService uses published content to verify article eligibility
 
 The interface is read-only from the perspective of the personalization module.
 
-The additional dependency between CollectionManagementService and IPublishedContent must be reflected in the SAD documentation.
+The refined SAD documentation incorporates both consumers of IPublishedContent.
+
+### 12.1 Interface Contract
+
+| Interface Element | Specification |
+|---|---|
+| Interface | IPublishedContent |
+| Package | theedit.content.data |
+| Provider | ArticleRepository |
+| Consumers | RecommendationEngine, CollectionManagementService |
+| Operation | `getPublishedArticles(): List<Article>` |
+| Input Parameters | None |
+| Return Value | List of published Article objects |
+
+**Preconditions:**
+
+- The interface provider is accessible.
+- Required persistence resources are available.
+
+**Postconditions:**
+
+- Only articles with Published status are returned.
+- Stored article information remains unchanged.
+- An empty list is returned when no published articles are available.
+
+The treatment of existing saved article and recommendation references after article unpublication or deletion remains subject to a joint design decision.
 
 ## 13. Mapping Between DDD and Planned Implementation
 
@@ -425,9 +467,12 @@ Any differences between the models must be resolved before the corresponding fun
 - [SAD Model Mapping](../02-SAD/Model-Mapping.md)
 - [Package Structure](Package-Structure.md)
 - [Content Management Detailed Design](Content-Management-Detailed-Design.md)
+- [Content Management Class Diagram](Content-Management-Class-Diagram.png)
 - [Content Management Operation Specifications](Content-Management-Operation-Specifications.md)
 - [Content Management Design Pattern](Content-Management-Design-Pattern.md)
 - [Personalization Model Mapping](Personalization-Model-Mapping.md)
+- [Design Rationale](Design-Rationale.md)
+- [Glossary](Glossary.md)
 
 ## 16. Conclusion
 
@@ -436,6 +481,10 @@ The model mapping of the Content Management & Discovery module establishes trace
 The conceptual entities and relationships are preserved, while architectural components are refined into application classes, interfaces and operations.
 
 The introduction of ContentManagementFacade provides a structured approach to editorial workflow coordination without changing the selected architectural style.
+
+The proposed domain package organization establishes clear ownership of business entities and controlled dependencies between functional modules.
+
+The IPublishedContent interface supports recommendation generation and saved article eligibility verification while preserving the responsibilities of the Content Management & Discovery module.
 
 The mapping also identifies the relationships between system requirements, detailed design elements and planned implementation components.
 
