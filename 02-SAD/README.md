@@ -1,3 +1,4 @@
+
 # Software Architecture Design (SAD) – THE EDIT
 
 ## 1. Introduction
@@ -6,30 +7,70 @@ This document provides an overview of the software architecture of THE EDIT, a c
 
 The Software Architecture Design establishes the system structure, functional modules, component responsibilities, interactions, and architectural decisions that guide the detailed design and implementation phases.
 
+The architecture documentation incorporates refinements introduced during the detailed design phase to maintain consistency between architectural components, classes, interfaces, and design patterns.
+
 ## 2. Team Members and Modules
 
-| Team Member | Responsible Module |
-|---|---|
-| Alina Zenelaj | Content Management & Discovery |
-| Meneta Zenelaj | Personalization & Recommendations |
+| Team Member | Responsible Module | Main Responsibilities |
+|---|---|---|
+| Alina Zenelaj | Content Management & Discovery | Article management, validation, publication, categorization, search, and filtering. |
+| Meneta Zenelaj | Personalization & Recommendations | Reader preferences, personalized recommendations, relevance ranking, personal collections, and saved articles. |
 
-Both team members contribute to the shared architectural structure, system integration, authentication, and consistency between the architectural models.
+Both team members contribute to the shared architectural structure, system integration, authentication, authorization, configuration, and consistency between the architectural models.
 
 ## 3. Selected Architectural Style
 
 THE EDIT adopts a Three-Layer Architecture with Functional Modularization.
 
-The system is organized into three layers:
+### 3.1 Architectural Layers
 
-- Presentation Layer
-- Business Logic Layer
-- Data Access Layer
+| Layer | Responsibility |
+|---|---|
+| Presentation Layer | Handles user interaction, input, and presentation of system information. |
+| Business Logic Layer | Implements business rules, validation, recommendation logic, and coordination of module operations. |
+| Data Access Layer | Encapsulates data retrieval, persistence, and database access. |
 
 Both functional modules are represented across these layers while maintaining clearly defined responsibilities and controlled dependencies.
 
-Communication between layers follows a downward dependency structure. Collaboration between functional modules is established through defined interfaces.
+Communication between architectural layers follows a downward dependency structure.
 
-The selected architecture supports separation of concerns, maintainability, modifiability, and independent testing of business logic.
+Presentation components communicate with business logic components rather than accessing repositories or the database directly.
+
+Business logic components access persistent information through data access components.
+
+Collaboration between functional modules is established through defined interfaces.
+
+Domain classes represent business information and do not constitute an additional architectural service layer.
+
+### 3.2 Architectural Design Refinements
+
+The detailed design introduces two design patterns within the Business Logic Layer.
+
+| Design Pattern | Module | Main Component | Purpose |
+|---|---|---|---|
+| Facade | Content Management & Discovery | Content Management Facade | Provides a unified entry point for editorial operations and coordinates article management, validation, and publication services. |
+| Strategy | Personalization & Recommendations | Recommendation Engine | Separates recommendation coordination from interchangeable relevance scoring algorithms. |
+
+The Facade pattern simplifies interaction between the Article Management UI and internal editorial services.
+
+The Strategy pattern allows recommendation scoring algorithms to be modified or replaced without changing the overall recommendation generation workflow.
+
+These patterns represent internal business logic refinements and do not introduce additional functional modules or architectural layers.
+
+Their internal collaborations are intended to preserve the downward dependency structure between architectural layers.
+
+The interpretation of internal same-layer collaborations must be confirmed against the project architecture constraints during the final design review.
+
+### 3.3 Architectural Benefits
+
+The selected architecture is intended to support:
+
+- Separation of concerns.
+- Clear functional responsibilities.
+- Controlled inter-module dependencies.
+- Maintainability and modifiability.
+- Independent testing of business logic.
+- Consistency between architectural design and object-oriented implementation.
 
 ## 4. Architecture Documentation
 
@@ -38,12 +79,22 @@ The selected architecture supports separation of concerns, maintainability, modi
 | [Product Overview](Product-Overview.md) | Product vision, objectives, stakeholders, target market, and system scope. |
 | [System Requirements](System-Requirements.md) | Functional requirements, non-functional requirements, and system constraints. |
 | [Architectural Evaluation](Architectural-Evaluation.md) | Evaluation of architectural alternatives, selection criteria, and architectural rationale. |
-| [Static Architecture Model](Static-Architecture.md) | System components, architectural layers, dependencies, and module interfaces. |
-| [Dynamic Architecture Model](Dynamic-Architecture.md) | Runtime interaction between architectural components and functional modules. |
+| [Static Architecture Model](Static-Architecture.md) | System components, architectural layers, dependencies, Facade refinement, and module interfaces. |
+| [Dynamic Architecture Model](Dynamic-Architecture.md) | Runtime interaction between architectural components during personalized recommendation generation. |
 | [Content Management DeSCRIPTR](Content-Management-DeSCRIPTR.md) | Architectural specification of the Content Management & Discovery module. |
 | [Personalization DeSCRIPTR](Personalization-DeSCRIPTR.md) | Architectural specification of the Personalization & Recommendations module. |
 | [Utility Tree](Utility-Tree.md) | Prioritized quality attributes and measurable architectural scenarios for both modules. |
-| [Model Mapping](Model-Mapping.md) | Traceability between the conceptual model and the software architecture. |
+| [Model Mapping](Model-Mapping.md) | Traceability between conceptual entities, requirements, architectural components, quality scenarios, and detailed design. |
+
+### 4.1 Related Design Phases
+
+- [Conceptual Model](../01-Conceptual-Model/README.md)
+- [Detailed Design Document](../03-DDD/README.md)
+- [System Package Structure](../03-DDD/Package-Structure.md)
+- [Content Management Detailed Design](../03-DDD/Content-Management-Detailed-Design.md)
+- [Personalization Detailed Design](../03-DDD/Personalization-Detailed-Design.md)
+- [Content Management Facade Design Pattern](../03-DDD/Content-Management-Design-Pattern.md)
+- [Personalization Strategy Design Pattern](../03-DDD/Personalization-Design-Pattern.md)
 
 ## 5. Architecture Diagrams
 
@@ -53,51 +104,161 @@ The selected architecture supports separation of concerns, maintainability, modi
 
 [Editable Static Architecture Diagram](Static-Architecture.drawio)
 
+The static architecture model represents the two functional modules, their architectural layers, shared components, and dependencies.
+
+The Content Management Facade coordinates internal editorial services.
+
+The Recommendation Engine and Collection Management Service consume the IPublishedContent interface provided by the Article Repository.
+
+The Strategy implementations are represented as internal detailed design elements of the Recommendation Engine.
+
 ### 5.2 Dynamic Architecture
 
 ![Dynamic Architecture Model](Dynamic-Architecture.png)
 
 [Editable Dynamic Architecture Diagram](Dynamic-Architecture.drawio)
 
+The dynamic architecture model illustrates the interaction between architectural components during personalized recommendation generation.
+
+The Recommendation Engine retrieves reader preferences and published articles, coordinates relevance scoring and ranking, stores generated recommendations, and returns the results to the Recommendations UI.
+
+The internal scoring behavior is refined through the Strategy design pattern in the Detailed Design Document.
+
+The diagram represents the main successful recommendation generation scenario.
+
+Alternative behavior and additional module operations are described in the corresponding DeSCRIPTR and detailed design specifications.
+
 ## 6. Inter-Module Collaboration
 
 The Content Management & Discovery module is responsible for managing, validating, publishing, categorizing, and retrieving lifestyle articles.
 
-The Personalization & Recommendations module manages reader preferences, personalized recommendations, relevance ranking, and personal collections.
+The Personalization & Recommendations module manages reader preferences, personalized recommendations, relevance ranking, personal collections, and saved articles.
 
-The modules collaborate through the IPublishedContent interface, which provides access to published articles required by the Recommendation Engine.
+The modules collaborate through the IPublishedContent interface.
 
-This interaction enables personalized content delivery while preserving the separation of responsibilities between the two functional modules.
+### 6.1 Interface Specification
+
+| Interface Element | Specification |
+|---|---|
+| Interface Name | IPublishedContent |
+| Providing Module | Content Management & Discovery |
+| Provider Component | Article Repository |
+| Consuming Module | Personalization & Recommendations |
+| Consumer Components | Recommendation Engine, Collection Management Service |
+| Operation | `getPublishedArticles(): List<Article>` |
+| Input Parameters | None |
+| Return Value | List of published Article objects |
+
+### 6.2 Interface Contract
+
+**Preconditions:**
+
+- The interface provider is accessible.
+- Required persistence resources are available.
+
+**Postconditions:**
+
+- Only articles with Published status are returned.
+- Stored article information remains unchanged.
+- An empty list is returned when no published articles are available.
+
+### 6.3 Consumer Responsibilities
+
+| Consumer Component | Purpose |
+|---|---|
+| Recommendation Engine | Retrieves published articles for preference matching, relevance scoring, and recommendation generation. |
+| Collection Management Service | Verifies whether an article is published and eligible to be saved in a personal collection. |
+
+The Collection Management Service also verifies collection ownership and prevents duplicate saved article records.
+
+Neither consumer directly accesses the database or modifies article information through IPublishedContent.
+
+This interaction supports personalized content delivery while preserving the separation of responsibilities between the two functional modules.
+
+The treatment of existing saved article and recommendation references after article unpublication or deletion remains subject to a joint design decision.
 
 ## 7. Architectural Quality Objectives
 
 The architectural design addresses the following quality objectives:
 
-- Performance
-- Modifiability
-- Security
-- Maintainability
-- Usability
-- Reliability
-- Scalability
-- Testability
+| Quality Attribute | Architectural Support |
+|---|---|
+| Performance | Defined content discovery and recommendation services supported by repository-based data retrieval. |
+| Modifiability | Strategy pattern and separation of recommendation logic from content publication. |
+| Security | Shared authentication, authorization, and reader-specific access checks. |
+| Maintainability | Functional modularization, Facade coordination, and defined component responsibilities. |
+| Usability | Dedicated presentation components for editorial and reader functionality. |
+| Reliability | Repository-based persistence of system information. |
+| Scalability | Modular responsibilities and support for additional content and categories. |
+| Testability | Separation of business rules from presentation and persistence responsibilities. |
+
+### 7.1 Quality Attribute Scenarios
+
+| Scenario ID | Quality Attribute | Responsible Team Member | Focus |
+|---|---|---|---|
+| QS01 | Performance | Meneta Zenelaj | Personalized recommendation generation. |
+| QS02 | Modifiability | Meneta Zenelaj | Modification of recommendation scoring rules. |
+| QS03 | Performance | Alina Zenelaj | Published article search and filtering. |
+| QS04 | Maintainability | Alina Zenelaj | Modification of article validation rules. |
 
 The Utility Tree defines prioritized scenarios and measurable objectives for evaluating selected quality attributes.
 
-The achievement of these objectives will be verified during implementation and testing.
+These objectives represent design targets rather than measured implementation results.
+
+Their achievement will be evaluated during implementation and testing.
 
 ## 8. Development Status
 
-The main Software Architecture Design documents have been prepared and integrated into the project repository.
+The Software Architecture Design documents have been prepared and refined to incorporate decisions introduced during the detailed design phase.
 
-The architecture documentation provides the foundation for the Detailed Design Document (DDD), where architectural components will be refined into packages, classes, interfaces, and operations.
+| Development Phase | Status |
+|---|---|
+| Conceptual Model | Documented |
+| Software Architecture Design | Documented and refined |
+| Detailed Design Document | Documented; final consistency review pending |
+| Object-Oriented Implementation | Planned |
+| System Integration | Planned |
+| Functional and Quality Attribute Testing | Planned |
 
-Final consistency checks and team review are required before proceeding to detailed design.
+### 8.1 Architecture and Detailed Design Consistency
+
+The architecture documentation incorporates the following refinements:
+
+- Content Management Facade within the Business Logic Layer.
+- Strategy pattern within the Recommendation Engine.
+- Both consumers of the IPublishedContent interface.
+- Updated module responsibilities and operation contracts.
+- Mapping of both functional modules across the architectural layers.
+- Traceability between functional requirements and architectural components.
+- Mapping of quality attribute scenarios for both team members.
+- Connections between architectural components and detailed design packages.
+
+### 8.2 Remaining Design Decisions
+
+Before implementation, the team must confirm:
+
+- Final consistency between architectural diagrams and detailed class diagrams.
+- Compliance of internal design pattern collaborations with architectural dependency constraints.
+- Final domain package organization.
+- Treatment of saved article and recommendation references after article unpublication or deletion.
+- Implementation technologies and persistence mechanisms.
+- Authentication and authorization implementation details.
+- Performance evaluation conditions.
+
+The architectural documentation establishes the foundation for object-oriented implementation.
+
+The implementation must preserve the selected architecture, functional module responsibilities, interface contracts, and documented design patterns.
 
 ## 9. Conclusion
 
 The Software Architecture Design establishes a structured foundation for the development of THE EDIT.
 
-The selected architecture separates functional responsibilities, defines component interactions, and supports the quality objectives of the system.
+The selected Three-Layer Architecture with Functional Modularization separates functional responsibilities, defines component interactions, and supports the quality objectives of the system.
 
-The architectural models and specifications guide the subsequent detailed design, implementation, and testing activities.
+The Content Management Facade coordinates editorial operations, while the Strategy design pattern supports interchangeable recommendation scoring algorithms.
+
+The IPublishedContent interface enables controlled collaboration between the Content Management & Discovery and Personalization & Recommendations modules.
+
+The architectural models, module specifications, quality scenarios, and model mappings establish traceability between the conceptual model, detailed design, and planned implementation.
+
+The final consistency review will support coordinated development, system integration, and subsequent verification.
