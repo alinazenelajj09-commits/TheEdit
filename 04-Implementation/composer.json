@@ -1,0 +1,34 @@
+{
+    "name": "the-edit/platform",
+    "description": "THE EDIT - A Curated Lifestyle Platform for Women (UBT, Software System Design)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-fileinfo": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "suggest": {
+        "ext-gd": "Re-encodes uploaded cover images to a web-friendly size"
+    },
+    "autoload": {
+        "psr-4": { "theedit\\": "src/theedit/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "theedit\\tests\\": "tests/" }
+    },
+    "config": {
+        "platform": { "php": "8.2.0" }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite Unit",
+        "db:install": "@php database/install.php",
+        "perf": "@php tests/Performance/measure.php"
+    }
+}

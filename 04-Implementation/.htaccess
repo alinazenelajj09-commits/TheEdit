@@ -1,0 +1,11 @@
+# Used when the whole folder is placed inside htdocs. Requests are answered only
+# from public/, so source code, .env, SQL files and uploads cannot be downloaded.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
