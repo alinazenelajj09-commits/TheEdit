@@ -1,0 +1,33 @@
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("../fonts/bodoni-moda-latin-ext-standard-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("../fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("../fonts/bodoni-moda-latin-standard-italic.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
+@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+
+body { font: 450 var(--text-m) / 1.65 var(--sans); color: var(--charcoal); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .wordmark { font-family: var(--serif); font-weight: 450; color: var(--black); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; font-optical-sizing: auto; }
+h1 { font-size: var(--title-l); }
+h2 { font-size: var(--title-l); }
+h3 { font-size: var(--title-s); }
+h1 em, h2 em { font-style: italic; color: var(--burgundy); }
+p { text-wrap: pretty; }
+a { color: var(--burgundy); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--berry); }
+strong { font-weight: 700; }
+
+.wordmark { font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.875rem); font-weight: 500; letter-spacing: 0.09em; line-height: 1; text-decoration: none; white-space: nowrap; margin-right: -0.09em; }
+.wordmark, .wordmark:hover { color: var(--black); }
+.label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--burgundy); }
+.meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--text-s); color: var(--taupe); }
+.lead { font-size: var(--text-l); line-height: 1.5; }
+.prose { max-width: var(--reading); }
+.prose > * + * { margin-top: var(--space-4); }
+.prose h2 { font-size: var(--title-m); margin-top: var(--space-7); }
+.prose .button { margin-top: var(--space-6); }
+
+/* Bodoni's hairlines disappear at small sizes, so small serif text uses its low optical size. */
+h3, .card-title, .card-reason, .category-name, .collection-name, .interest-name, .option strong, .greeting, .story-intro,
+.save-article, .nav-for-you, .site-nav.is-open a, .site-footer h2, .board-item h2, .search-line input, .save-page > p,
+.desk-table tbody th, .lanes h2, .lanes strong, .category-list h2, .desk-main > section > h2, .article-form #field-title {
+    font-variation-settings: var(--serif-small);
+}

@@ -1,0 +1,60 @@
+/* THE EDIT design system. Every colour, size and duration used elsewhere is defined here. */
+:root {
+    /* colour */
+    --pearl: #fffaf8;
+    --white: #ffffff;
+    --ballet: #f8dce5;
+    --pink: #efa8bf;
+    --rose: #c97b91;
+    --burgundy: #781f3d;
+    --berry: #591a31;
+    --vanilla: #f5eee8;
+    --champagne: #d8b998;
+    --black: #191719;
+    --charcoal: #343034;
+    --taupe: #74656a;
+    --line: #eadde1;
+    --field-line: #9b868d; /* input outline: 3:1 on white */
+    --good: #2f6048;
+
+    /* typography */
+    --serif: "Bodoni Moda", "Bodoni 72", Didot, "Times New Roman", serif;
+    --serif-small: "opsz" 11; /* sturdier Bodoni drawing for small sizes */
+    --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+    --text-xs: 0.75rem;
+    --text-s: 0.875rem;
+    --text-m: 1.0625rem;
+    --text-l: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    --title-s: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
+    --title-m: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+    --title-l: clamp(2.125rem, 1.5rem + 2.4vw, 3.25rem);
+    --title-xl: clamp(2.75rem, 1.4rem + 4.8vw, 5.5rem);
+
+    /* spacing */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --section: clamp(3.5rem, 2rem + 5vw, 7rem);
+    --gutter: clamp(1rem, 0.2rem + 3.4vw, 3.5rem);
+
+    /* containers; breakpoints used in media queries: 640, 800, 1100px */
+    --container: 87rem;
+    --reading: 45rem;
+
+    /* borders, shadows, ratios */
+    --border: 1px solid var(--line);
+    --shadow: 0 1rem 3rem rgb(89 26 49 / 0.14);
+    --portrait: 4 / 5;
+    --poster: 2 / 3;
+    --landscape: 3 / 2;
+
+    /* motion */
+    --hover: 220ms ease;
+    --open: 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    --enter: 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
