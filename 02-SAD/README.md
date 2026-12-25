@@ -1,4 +1,3 @@
-
 # Software Architecture Design (SAD) – THE EDIT
 
 ## 1. Introduction
@@ -59,7 +58,7 @@ These patterns represent internal business logic refinements and do not introduc
 
 Their internal collaborations are intended to preserve the downward dependency structure between architectural layers.
 
-The interpretation of internal same-layer collaborations must be confirmed against the project architecture constraints during the final design review.
+The implemented Facade and Strategy patterns coordinate behavior within the Business Logic Layer; they do not introduce an additional architectural layer. The dependency rules and documented implementation deviations are described in the [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md).
 
 ### 3.3 Architectural Benefits
 
@@ -95,6 +94,9 @@ The selected architecture is intended to support:
 - [Personalization Detailed Design](../03-DDD/Personalization-Detailed-Design.md)
 - [Content Management Facade Design Pattern](../03-DDD/Content-Management-Design-Pattern.md)
 - [Personalization Strategy Design Pattern](../03-DDD/Personalization-Design-Pattern.md)
+- [Software Implementation](../04-Implementation/README.md)
+- [Requirements Mapping and Implementation Deviations](../04-Implementation/docs/requirements-mapping.md)
+- [Testing Report](../04-Implementation/docs/testing-report.md)
 
 ## 5. Architecture Diagrams
 
@@ -175,7 +177,7 @@ Neither consumer directly accesses the database or modifies article information 
 
 This interaction supports personalized content delivery while preserving the separation of responsibilities between the two functional modules.
 
-The treatment of existing saved article and recommendation references after article unpublication or deletion remains subject to a joint design decision.
+The implementation uses soft deletion for articles. Unpublished and deleted articles are excluded from published content and are not displayed in recommendation or saved-article results. Existing saved references are retained in storage to preserve relational integrity. The implementation also filters previously stored recommendations against IPublishedContent before displaying them. The [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md) documents the relevant design refinements.
 
 ## 7. Architectural Quality Objectives
 
@@ -205,7 +207,7 @@ The Utility Tree defines prioritized scenarios and measurable objectives for eva
 
 These objectives represent design targets rather than measured implementation results.
 
-Their achievement will be evaluated during implementation and testing.
+The [Testing Report](../04-Implementation/docs/testing-report.md) records local application-side performance measurements using 1,000 published articles and 20 requests per scenario. The reported maximum response times are approximately 69 ms for recommendations and 30 ms for search. These measurements exclude network and browser rendering time. The complete evaluation of QS01 and QS03 requires end-to-end timing, while QS02 requires a documented rule-change regression test and QS04 requires a timed validation-rule exercise.
 
 ## 8. Development Status
 
@@ -216,9 +218,9 @@ The Software Architecture Design documents have been prepared and refined to inc
 | Conceptual Model | Documented |
 | Software Architecture Design | Documented and refined |
 | Detailed Design Document | Documented; final consistency review pending |
-| Object-Oriented Implementation | Planned |
-| System Integration | Planned |
-| Functional and Quality Attribute Testing | Planned |
+| Object-Oriented Implementation | Implemented in PHP |
+| System Integration | Implemented; integration tests documented |
+| Functional and Quality Attribute Testing | Results documented; final environment and quality-scenario verification pending |
 
 ### 8.1 Architecture and Detailed Design Consistency
 
@@ -233,21 +235,20 @@ The architecture documentation incorporates the following refinements:
 - Mapping of quality attribute scenarios for both team members.
 - Connections between architectural components and detailed design packages.
 
-### 8.2 Remaining Design Decisions
+### 8.2 Implementation Decisions and Remaining Verification
 
-Before implementation, the team must confirm:
+The system is implemented using PHP 8.2+, MySQL/MariaDB, HTML, CSS and JavaScript without a framework. The two functional modules and shared components are organized under `src/theedit/`, following the documented architecture. Shared services support authentication, authorization, persistence and application configuration. The published content interface is implemented by ArticleRepository and consumed by RecommendationEngine and CollectionManagementService.
 
-- Final consistency between architectural diagrams and detailed class diagrams.
-- Compliance of internal design pattern collaborations with architectural dependency constraints.
-- Final domain package organization.
-- Treatment of saved article and recommendation references after article unpublication or deletion.
-- Implementation technologies and persistence mechanisms.
-- Authentication and authorization implementation details.
-- Performance evaluation conditions.
+The implementation documentation records additional technical classes and attributes, soft deletion, publication transactions and the strategy configuration. See the [Implementation Documentation](../04-Implementation/docs/implementation.md), [Database Documentation](../04-Implementation/docs/database.md) and [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md).
 
-The architectural documentation establishes the foundation for object-oriented implementation.
+Before final academic submission, the team should:
 
-The implementation must preserve the selected architecture, functional module responsibilities, interface contracts, and documented design patterns.
+- Review consistency between architectural diagrams, detailed class diagrams and the implementation.
+- Confirm architectural dependencies and inter-module contracts against the final source code.
+- Repeat automated tests and verify the local Windows/XAMPP installation.
+- Complete the outstanding quality-scenario acceptance checks and recommendation refresh verification.
+
+The architectural documentation establishes the foundation for the implemented object-oriented application. Remaining verification activities do not change the selected architectural style or functional module responsibilities.
 
 ## 9. Conclusion
 
@@ -259,6 +260,6 @@ The Content Management Facade coordinates editorial operations, while the Strate
 
 The IPublishedContent interface enables controlled collaboration between the Content Management & Discovery and Personalization & Recommendations modules.
 
-The architectural models, module specifications, quality scenarios, and model mappings establish traceability between the conceptual model, detailed design, and planned implementation.
+The architectural models, module specifications, quality scenarios, and model mappings establish traceability between the conceptual model, detailed design, and implemented application.
 
-The final consistency review will support coordinated development, system integration, and subsequent verification.
+The final consistency review and remaining verification activities support preparation for academic submission.
