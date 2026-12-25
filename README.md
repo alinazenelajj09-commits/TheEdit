@@ -1,4 +1,3 @@
-
 # THE EDIT
 
 ### A Curated Lifestyle Platform for Women
@@ -9,6 +8,7 @@
 - **Course:** Software System Design
 - **Project:** THE EDIT – A Curated Lifestyle Platform for Women
 - **Architecture:** Three-Layer Architecture with Functional Modularization
+- **Implementation:** PHP 8.2+, MySQL/MariaDB, HTML, CSS and JavaScript
 
 ## 2. Team Members and Responsibilities
 
@@ -29,7 +29,7 @@ Both team members contribute to the conceptual model, architectural foundation, 
 | Meneta Zenelaj | `theedit.personalization.presentation`, `theedit.personalization.business`, `theedit.personalization.data`, `theedit.personalization.domain` |
 | Shared | `theedit.shared.presentation`, `theedit.shared.business`, `theedit.shared.data`, `theedit.shared.domain`, `theedit.shared.configuration` |
 
-The proposed domain package organization is subject to final joint confirmation before implementation.
+The domain package organization is reflected in the PHP implementation under `04-Implementation/src/theedit/`. Implementation-specific additions are documented in the requirements mapping.
 
 ### 2.2 Class Responsibilities
 
@@ -66,7 +66,7 @@ Both team members contribute to:
 - Inter-module integration.
 - Model consistency and system verification.
 
-The detailed shared security and configuration classes will be confirmed according to the selected implementation technology.
+The shared implementation includes UserRepository, AuthenticationService, AuthorizationService, AuthenticationUI, Database, ComponentFactory and Application.
 
 ## 3. Project Overview
 
@@ -231,7 +231,7 @@ Detailed functional requirements are available in the [System Requirements](02-S
 
 The architecture and detailed design establish the foundation for addressing these quality requirements.
 
-Their actual achievement must be evaluated during implementation and testing.
+Evaluation evidence and remaining limitations are documented in the [Requirements Mapping](04-Implementation/docs/requirements-mapping.md) and [Testing Report](04-Implementation/docs/testing-report.md).
 
 ## 12. Software Architecture
 
@@ -253,7 +253,7 @@ Dependencies follow the downward structure between architectural layers.
 
 Presentation components must not directly access repositories or the database.
 
-The Facade and Strategy patterns introduce internal collaborations within the Business Logic Layer. Their compatibility with the project-specific architectural dependency constraints must be confirmed before implementation.
+The Facade and Strategy patterns introduce internal collaborations within the Business Logic Layer. These internal collaborations preserve the separation of presentation, business and data access responsibilities. The implementation documentation describes the dependency rules and their verification.
 
 ### 12.2 Architecture Diagrams
 
@@ -288,7 +288,7 @@ Editor and Reader inherit common information from User.
 
 Article and Category are managed by the Content Management & Discovery module and referenced by the Personalization & Recommendations module.
 
-The conceptual entities are preserved throughout the architectural and detailed design phases.
+The conceptual entities are preserved throughout the architectural and detailed design phases and are represented in the implemented domain classes and relational database schema.
 
 ### Conceptual Model Documentation
 
@@ -339,7 +339,7 @@ This approach supports changes to recommendation scoring rules without restructu
 
 [Strategy Design Pattern Documentation](03-DDD/Personalization-Design-Pattern.md)
 
-Both patterns must be represented in the actual object-oriented implementation.
+Both patterns are implemented in PHP: [ContentManagementFacade](04-Implementation/src/theedit/content/business/ContentManagementFacade.php) coordinates editorial services, and [RecommendationEngine](04-Implementation/src/theedit/personalization/business/RecommendationEngine.php) delegates scoring to interchangeable implementations of RecommendationStrategy.
 
 ## 15. Inter-Module Collaboration
 
@@ -365,34 +365,34 @@ CollectionManagementService uses the interface to verify whether an article is e
 
 The personalization module must not directly modify editorial content through this interface.
 
-The treatment of existing saved article and recommendation references after article unpublication or deletion must be confirmed jointly before implementation.
+The implementation uses soft deletion for articles. Unpublished or deleted articles are excluded from published content, displayed recommendations and displayed saved articles. Existing saved references are retained in storage, preserving relational integrity. The detailed behavior and deviations from the original design are documented in the [Requirements Mapping](04-Implementation/docs/requirements-mapping.md).
 
 ## 16. Recommendation Approach
 
 THE EDIT uses a rule-based recommendation approach rather than a machine learning-based recommendation system.
 
-The proposed recommendation criteria include:
+The implemented recommendation criteria include:
 
 - Reader interests.
 - Article categories.
 - Skin type preferences.
 - Budget preferences.
 
-The proposed scoring configuration for PreferenceBasedStrategy is:
+The implemented scoring configuration for PreferenceBasedStrategy is:
 
-| Criterion | Proposed Weight |
+| Criterion | Weight |
 |---|---|
 | Interest and category matching | 50% |
 | Skin type matching | 30% |
 | Budget matching | 20% |
 
-Relevance scores are represented within a proposed range of 0 to 100.
+Relevance scores are represented within a range of 0 to 100.
 
 When a criterion is not applicable, the applicable criteria are normalized according to the documented scoring rules.
 
-PreferenceBasedStrategy is proposed as the default strategy, while InterestBasedStrategy provides an alternative scoring approach.
+PreferenceBasedStrategy is the default strategy, while InterestBasedStrategy provides an alternative scoring approach.
 
-The scoring configuration must be confirmed before implementation and evaluated during testing.
+The scoring configuration is implemented in [PreferenceBasedStrategy.php](04-Implementation/src/theedit/personalization/business/PreferenceBasedStrategy.php) and covered by unit tests. Strategy switching and stored recommendation freshness remain relevant final verification cases.
 
 ## 17. Project Scope
 
@@ -495,9 +495,11 @@ This phase refines the architectural components into detailed packages, classes,
 
 ### 18.4 Software Implementation
 
-The implementation phase will transform the conceptual, architectural and detailed design models into an object-oriented software application.
+**Directory:** `04-Implementation`
 
-The implementation will include:
+The implementation phase transforms the conceptual, architectural and detailed design models into an object-oriented web application using PHP 8.2+, MySQL/MariaDB, HTML, CSS and JavaScript, without a framework.
+
+The implementation includes:
 
 - Application package structure.
 - Domain classes.
@@ -511,11 +513,28 @@ The implementation will include:
 - System integration.
 - Functional and quality attribute testing.
 
-The implementation technologies will be selected jointly according to the academic project requirements.
+| Document | Description |
+|---|---|
+| [Implementation Overview](04-Implementation/README.md) | Implementation structure, installation and team responsibilities. |
+| [Implementation Documentation](04-Implementation/docs/implementation.md) | Technical realization of the design. |
+| [Requirements Mapping](04-Implementation/docs/requirements-mapping.md) | Traceability from requirements and design to code and tests. |
+| [Design Patterns](04-Implementation/docs/design-patterns.md) | Implemented Facade and Strategy patterns. |
+| [Database Documentation](04-Implementation/docs/database.md) | Relational schema and persistence. |
+| [Installation Guide](04-Implementation/docs/installation.md) | Local setup instructions. |
+| [Testing Report](04-Implementation/docs/testing-report.md) | Reported test results, performance measurements and limitations. |
+| [Presentation Guide](04-Implementation/docs/presentation-guide.md) | Application demonstration. |
+| [Roadmap](04-Implementation/docs/roadmap.md) | Work organization and development roadmap. |
+| [Image Sources](04-Implementation/docs/image-sources.md) | Visual asset sources and licensing information. |
+
+### 18.5 Running the Application
+
+For the documented XAMPP setup, copy the contents of `04-Implementation` into `C:\xampp\htdocs\the-edit`, start Apache and MySQL, then open `http://localhost/the-edit/` and follow the database setup instructions. See the [Installation Guide](04-Implementation/docs/installation.md) for prerequisites and configuration.
+
+From the implementation directory, install the development dependencies with `composer install` and run `vendor/bin/phpunit` (or `vendor\bin\phpunit.bat` on Windows). Configure a separate test database before running integration, feature or performance tests. The performance script is `php tests/Performance/measure.php`. Windows/XAMPP compatibility remains to be verified on the final local environment.
 
 ## 19. Repository Structure
 
-The repository is organized into the following design documentation directories:
+The repository is organized into the following design and implementation directories:
 
 ```text
 TheEdit/
@@ -545,28 +564,42 @@ TheEdit/
 │   ├── Utility-Tree.md
 │   └── Model-Mapping.md
 │
-└── 03-DDD/
+├── 03-DDD/
+│   ├── README.md
+│   ├── Package-Structure.md
+│   ├── Design-Rationale.md
+│   ├── Glossary.md
+│   ├── Content-Management-Class-Diagram.drawio
+│   ├── Content-Management-Class-Diagram.png
+│   ├── Content-Management-Detailed-Design.md
+│   ├── Content-Management-Operation-Specifications.md
+│   ├── Content-Management-Design-Pattern.md
+│   ├── Content-Management-Model-Mapping.md
+│   ├── Personalization-Class-Diagram.drawio
+│   ├── Personalization-Class-Diagram.png
+│   ├── Personalization-Detailed-Design.md
+│   ├── Personalization-Operation-Specifications.md
+│   ├── Personalization-Design-Pattern.md
+│   └── Personalization-Model-Mapping.md
+│
+└── 04-Implementation/
     ├── README.md
-    ├── Package-Structure.md
-    ├── Design-Rationale.md
-    ├── Glossary.md
-    ├── Content-Management-Class-Diagram.drawio
-    ├── Content-Management-Class-Diagram.png
-    ├── Content-Management-Detailed-Design.md
-    ├── Content-Management-Operation-Specifications.md
-    ├── Content-Management-Design-Pattern.md
-    ├── Content-Management-Model-Mapping.md
-    ├── Personalization-Class-Diagram.drawio
-    ├── Personalization-Class-Diagram.png
-    ├── Personalization-Detailed-Design.md
-    ├── Personalization-Operation-Specifications.md
-    ├── Personalization-Design-Pattern.md
-    └── Personalization-Model-Mapping.md
+    ├── database/
+    ├── docs/
+    ├── public/
+    ├── src/
+    ├── storage/
+    ├── tests/
+    ├── views/
+    ├── .env.example
+    ├── .gitignore
+    ├── .htaccess
+    ├── composer.json
+    ├── composer.lock
+    └── phpunit.xml
 ```
 
-The repository structure will be extended with application source code, configuration and testing resources during implementation.
-
-The documented filenames and links are subject to final repository verification.
+The implementation directory contains application source code, configuration, database scripts, documentation, visual resources and automated tests. See the implementation overview for further details.
 
 ## 20. Quality Attribute Scenarios
 
@@ -579,7 +612,7 @@ The architecture and detailed design address four main quality attribute scenari
 | QS03 | Performance | Alina Zenelaj | Search and filter published articles within two seconds under defined prototype conditions. |
 | QS04 | Maintainability | Alina Zenelaj | Introduce a validation rule using existing article information within four working hours without modifying presentation or recommendation components. |
 
-The scenarios represent proposed evaluation targets rather than measured implementation results.
+The scenarios define evaluation targets. The testing report documents local measurements with 1,000 published articles and 20 requests per scenario, including maximum reported response times of approximately 69 ms for recommendations and 30 ms for search. These are application-side measurements, excluding network and browser rendering. The documented strategy-switching and validation-rule demonstrations provide partial evidence for QS02 and QS04; a rule-change regression run and timed validation-rule exercise are needed to verify the full acceptance criteria.
 
 Detailed scenario specifications are available in the [Utility Tree](02-SAD/Utility-Tree.md).
 
@@ -591,12 +624,12 @@ The development of THE EDIT follows a structured software design and implementat
 |---|---|---|
 | Conceptual Model | Domain entities, attributes, relationships and module responsibilities. | Documented |
 | Software Architecture Design | Architecture evaluation, requirements, static and dynamic models, DeSCRIPTR and quality scenarios. | Documented and refined |
-| Detailed Design Document | Class diagrams, packages, operation specifications, design patterns, mappings, rationale and glossary. | Documented – final review pending |
-| Software Implementation | Object-oriented source code and application functionality. | Planned |
-| System Integration | Integration of both functional modules and shared components. | Planned |
-| Testing and Evaluation | Functional verification, integration testing and quality attribute evaluation. | Planned |
+| Detailed Design Document | Class diagrams, packages, operation specifications, design patterns, mappings, rationale and glossary. | Documented; final consistency review pending |
+| Software Implementation | Object-oriented source code and application functionality. | Implemented |
+| System Integration | Integration of both functional modules and shared components. | Implemented; integration tests documented |
+| Testing and Evaluation | Functional verification, integration testing and quality attribute evaluation. | Test results documented; final environment and quality-scenario verification pending |
 
-The project maintains traceability between the conceptual model, software architecture, detailed design and planned implementation.
+The project maintains traceability between the conceptual model, software architecture, detailed design and implementation through the documented model mappings and requirements mapping.
 
 ## 22. Team Collaboration and Version Control
 
@@ -618,35 +651,21 @@ Shared decisions must be coordinated between Alina Zenelaj and Meneta Zenelaj to
 
 ## 23. Current Project Status
 
-The conceptual model, software architecture documentation and detailed design documentation have been prepared.
+The conceptual model, software architecture and detailed design documents have been prepared. The PHP web application is implemented in `04-Implementation`, including both functional modules, shared authentication and authorization, relational persistence and the Facade and Strategy patterns.
 
-The detailed design includes both functional modules, UML class diagrams, DeSCRIPTR specifications, operation contracts, two design patterns, package organization, model mappings, design rationale and technical terminology.
+The [Testing Report](04-Implementation/docs/testing-report.md) records 136 tests and 256 assertions with successful results in its documented environment on 22 December 2026. These are reported results, not a new execution of the final repository revision.
 
-The project is currently in the final design review and implementation preparation phase.
+### 23.1 Remaining Verification
 
-### 23.1 Outstanding Design Decisions
+- Re-run the automated tests on the final submitted version and record the environment and results.
+- Verify local installation and the principal reader and editor workflows in Windows/XAMPP.
+- Complete the end-to-end performance and rule-change verification for QS01–QS04, including the stated measurement limitations.
+- Verify recommendation refresh after changing the configured scoring strategy.
+- Review final consistency between the design documents, diagrams and implementation.
 
-Before implementing the corresponding functionality, both team members must confirm:
+### 23.2 Final Academic Submission
 
-- Proposed domain package organization.
-- Architectural dependency constraints and internal design pattern collaborations.
-- Article deletion and unpublication policy.
-- Recommendation scoring configuration.
-- Programming language, framework and database.
-- Shared authentication and authorization mechanisms.
-- Database relationships and integrity constraints.
-- Transaction management.
-- Performance evaluation conditions.
-- Final consistency between design documents and diagrams.
-- Repository links and diagram availability.
-
-### 23.2 Next Development Stage
-
-Following final design verification, the next stage is object-oriented implementation.
-
-The implementation must preserve the documented architectural organization, functional module responsibilities, class relationships, operation contracts and design patterns.
-
-Successful implementation, integration and testing will be evaluated during the subsequent development phases.
+The remaining stage is final verification, documentation alignment and preparation for the project demonstration. Implementation deviations and test evidence are documented in the implementation directory.
 
 ## 24. Conclusion
 
@@ -658,8 +677,6 @@ The Content Management & Discovery module supports controlled editorial workflow
 
 The Facade and Strategy patterns support maintainability, separation of responsibilities and flexibility.
 
-The conceptual model, software architecture and detailed design establish a consistent foundation for the planned object-oriented implementation.
+The conceptual model, software architecture and detailed design provide the foundation for the object-oriented PHP implementation.
 
-The final application will be evaluated according to its functional requirements, quality attributes and consistency with the documented software design.
-
-
+The implementation and documented tests provide evidence of the functional requirements and design decisions. Final verification should address the remaining environment-specific and quality-attribute limitations before academic submission.
