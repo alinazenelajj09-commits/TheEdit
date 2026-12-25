@@ -1,92 +1,248 @@
-# Raporti i testimit
+# Raporti i testimit – THE EDIT
 
-Data: 22 dhjetor 2026. Të gjitha rezultatet më poshtë vijnë nga ekzekutime reale të këtij versioni.
+**Projekti:** THE EDIT – A Curated Lifestyle Platform for Women  
+**Anëtaret e ekipit:** Alina Zenelaj dhe Meneta Zenelaj  
+**Datat e testimit:** 22 dhe 25 dhjetor 2026  
+**Statusi i testeve automatike:** PASS
 
-## Mjedisi
+## 1. Qëllimi i testimit
 
-| | |
-|---|---|
-| Sistemi | Linux x86_64, 4 bërthama Intel Xeon |
-| PHP | 8.3.6 |
-| Databaza | MariaDB 10.11.14 |
-| Serveri web | Apache 2.4.58 në nëndosjen `/the-edit`, dhe serveri i integruar i PHP |
-| PHPUnit | 11.5.58 |
-| Browser | Chromium |
+Qëllimi i testimit është të verifikohet funksionimi i sistemit THE EDIT, përputhshmëria me kërkesat funksionale dhe jofunksionale, integrimi ndërmjet moduleve dhe zbatimi i rregullave të biznesit.
 
-## 1. Testet automatike
+Testimi mbulon dy modulet kryesore:
+
+- Content Management & Discovery – Alina Zenelaj.
+- Personalization & Recommendations – Meneta Zenelaj.
+
+Gjithashtu, testohen funksionalitetet e përbashkëta të autentikimit, autorizimit dhe komunikimit ndërmjet moduleve.
+
+## 2. Mjedisi i testimit
+
+Testimi është realizuar në dy mjedise të ndryshme.
+
+| Komponenti | Testimi fillestar – 22.12.2026 | Testimi përfundimtar – 25.12.2026 |
+|---|---|---|
+| Sistemi operativ | Linux x86_64 | Windows |
+| PHP | 8.3.6 | 8.6.1 |
+| Databaza | MariaDB 10.11.14 | MySQL/MariaDB përmes XAMPP |
+| Serveri web | Apache 2.4.58 dhe PHP built-in server | Apache përmes XAMPP |
+| PHPUnit | 11.5.58 | 11.5.58 |
+| Composer | — | 2.11.4 |
+| Browser | Chromium | Google Chrome |
+| Mjedisi i zhvillimit | Linux | Visual Studio Code |
+
+## 3. Testet automatike
+
+Testimi automatik është organizuar në tri kategori:
+
+- Unit Testing
+- Integration Testing
+- Feature Testing
+
+Testet ekzekutohen nga direktoria `04-Implementation` me komandën:
+
+```bash
+php vendor/phpunit/phpunit/phpunit
+```
+
+### 3.1. Rezultatet e testimit
+
+| Treguesi | 22.12.2026 | 25.12.2026 |
+|---|---:|---:|
+| Numri i testeve | 136 | 136 |
+| Assertions | 256 | 256 |
+| Teste të kaluara | 136 | 136 |
+| Teste të dështuara | 0 | 0 |
+| Përqindja e suksesit | 100% | 100% |
+| Koha e ekzekutimit | Rreth 2 sekonda | 14.581 sekonda |
+
+Rezultati i ekzekutimit përfundimtar:
 
 ```text
-OK (136 tests, 256 assertions)     rreth 2 sekonda
+OK (136 tests, 256 assertions)
+Time: 00:14.581
+Memory: 12.00 MB
 ```
+
+### 3.2. Shpërndarja e testeve
 
 | Suita | Klasa | Teste |
 |---|---|---:|
-| Unit | `ArticleStatusTest` (të 36 kombinimet e gjendjeve) | 36 |
-| Unit | `ContentValidationServiceTest` | 13 |
-| Unit | `ArticleContentRendererTest` | 2 |
-| Unit | `PreferenceBasedStrategyTest` | 11 |
-| Unit | `RecommendationEngineTest` | 7 |
-| Unit | `TestDatabaseTest` | 4 |
-| Integration | `ContentManagementTest` | 15 |
-| Integration | `PersonalizationTest` | 13 |
-| Integration | `AuthenticationTest` | 11 |
-| Integration | `PublishingToReadingJourneyTest` | 1 |
-| Feature | `ApplicationTest` | 23 |
+| Unit | ArticleStatusTest | 36 |
+| Unit | ContentValidationServiceTest | 13 |
+| Unit | ArticleContentRendererTest | 2 |
+| Unit | PreferenceBasedStrategyTest | 11 |
+| Unit | RecommendationEngineTest | 7 |
+| Unit | TestDatabaseTest | 4 |
+| Integration | ContentManagementTest | 15 |
+| Integration | PersonalizationTest | 13 |
+| Integration | AuthenticationTest | 11 |
+| Integration | PublishingToReadingJourneyTest | 1 |
+| Feature | ApplicationTest | 23 |
+| **Gjithsej** | | **136** |
 
-Testet Integration dhe Feature përdorin vetëm një databazë me `_test` në fund të emrit. `TestDatabase` refuzon çdo emër tjetër para se të fshijë diçka, dhe `TestDatabaseTest` e provon këtë.
+### 3.3. Përmbledhja sipas kategorive
 
-### A i kapin testet gabimet?
+| Kategoria | Numri i testeve | Rezultati |
+|---|---:|---|
+| Unit Testing | 73 | PASS |
+| Integration Testing | 40 | PASS |
+| Feature Testing | 23 | PASS |
+| **Gjithsej** | **136** | **PASS** |
 
-Në një kopje prove, kodi u prish qëllimisht gjashtë herë. Çdo herë të paktën një test dështoi:
+Unit Tests janë ekzekutuar gjithashtu veçmas në mjedisin Windows, me rezultatin:
 
-| Ndryshimi i gabuar | Teste që dështuan |
+```text
+OK (73 tests, 95 assertions)
+Time: 00:00.154
+Memory: 10.00 MB
+```
+
+### 3.4. Izolimi i databazës së testimit
+
+Testet Integration dhe Feature përdorin një databazë të dedikuar për testim, emri i së cilës duhet të përfundojë me `_test`.
+
+Klasa `TestDatabase` refuzon emrat e databazave që nuk përmbushin këtë kusht, duke mbrojtur databazën kryesore nga operacionet e pastrimit gjatë testimit.
+
+Ky mekanizëm verifikohet nga klasa `TestDatabaseTest`.
+
+### 3.5. Kontrolli i efektivitetit të testeve
+
+Gjatë testimit fillestar, në një kopje të dedikuar për prova, janë aplikuar qëllimisht ndryshime të pasakta në kod për të kontrolluar aftësinë e testeve për identifikimin e gabimeve.
+
+| Ndryshimi i gabuar | Teste të dështuara |
 |---|---:|
 | Pesha e interesit 60 në vend të 50 | 8 |
-| Një artikull i publikuar mund të fshihet ose ripublikohet | 4 |
-| Kontrolli i pronësisë së koleksionit i hequr | 1 |
-| Kontrolli i pronësisë së artikullit i hequr | 1 |
-| Kontrolli CSRF i hequr | 1 |
-| Kontrolli i fjalëkalimit i hequr | 1 |
+| Lejimi i fshirjes ose ripublikimit të artikullit të publikuar | 4 |
+| Heqja e kontrollit të pronësisë së koleksionit | 1 |
+| Heqja e kontrollit të pronësisë së artikullit | 1 |
+| Heqja e kontrollit CSRF | 1 |
+| Heqja e kontrollit të fjalëkalimit | 1 |
 
-### Skenarët e kërkuar
+Këto rezultate tregojnë se testet identifikojnë regresione në logjikën e biznesit, autorizim dhe siguri për skenarët e kontrolluar.
 
-| Fusha | Ku provohen |
+## 4. Mbulimi i kërkesave funksionale
+
+| Fusha funksionale | Klasat përkatëse të testimit |
 |---|---|
-| Krijim, titull/përmbajtje/kategori/burim i pavlefshëm, përditësim, pronësi, publikim, publikim i dyfishtë, gjendja pas dështimit, unpublish, fshirje, kërkim, filtrim | `ContentManagementTest`, `ContentValidationServiceTest`, `ArticleStatusTest` |
-| Preferencat, rezultatet 100 dhe 80, normalizimi, mungesa e preferencave, lista bosh, renditja, ndërrimi i strategjisë, ruajtja e dyfishtë, koleksioni i huaj, heqja e ruajtjes, artikujt unpublished | `PersonalizationTest`, `PreferenceBasedStrategyTest`, `RecommendationEngineTest` |
-| Regjistrim, email i dyfishtë, login, fjalëkalim i gabuar, logout, role, pronësi | `AuthenticationTest` |
-| Rruga e plotë nga editorja te lexuesja dhe prapa | `PublishingToReadingJourneyTest` |
+| Krijimi, përditësimi, validimi, publikimi dhe fshirja e artikujve | ContentManagementTest, ContentValidationServiceTest, ArticleStatusTest |
+| Kërkimi dhe filtrimi i përmbajtjes | ContentManagementTest |
+| Menaxhimi i preferencave | PersonalizationTest |
+| Gjenerimi dhe renditja e rekomandimeve | PreferenceBasedStrategyTest, RecommendationEngineTest |
+| Ndërrimi i strategjisë së rekomandimeve | RecommendationEngineTest |
+| Ruajtja dhe largimi i artikujve nga koleksionet | PersonalizationTest |
+| Kontrolli i pronësisë dhe autorizimit | ContentManagementTest, PersonalizationTest, AuthenticationTest |
+| Regjistrimi, autentikimi dhe menaxhimi i roleve | AuthenticationTest |
+| Integrimi ndërmjet editorit dhe lexuesit | PublishingToReadingJourneyTest |
+| Sjellja e aplikacionit në nivel funksional | ApplicationTest |
 
-## 2. Performanca (NFR01, QS01, QS03)
+## 5. Testimi manual në Windows me XAMPP
 
-Komanda: `php tests/Performance/measure.php`. Të dhënat: **1.000 artikuj të publikuar** me nga 400 fjalë. **20 kërkesa** për çdo skenar. Kufiri: 2.000 ms.
+Më 25 dhjetor 2026, aplikacioni është ekzekutuar lokalisht në Windows përmes XAMPP dhe është kontrolluar në adresën:
 
-| Skenari | Mediana | Mesatarja | Më e ngadalta |
+`http://localhost/the-edit/`
+
+Testimi manual ka përfshirë funksionalitetet kryesore të të dy moduleve.
+
+### 5.1. Content Management & Discovery – Alina Zenelaj
+
+| Skenari | Rezultati i vëzhguar | Statusi |
+|---|---|---|
+| Hapja e aplikacionit | Faqja kryesore ngarkohet | PASS |
+| Kërkimi i artikujve | Kërkimi skincare kthen 6 artikuj | PASS |
+| Filtrimi i përmbajtjes | Sistemi shfaq rezultate me filtrat e aplikuar | PASS |
+| Autentikimi si editor | Hapet paneli i editorit | PASS |
+| Shfaqja e artikujve | Paraqiten artikujt dhe statuset e tyre | PASS |
+| Validimi i artikullit | Artikulli Notes on Pearls plotëson gjashtë rregullat e validimit | PASS |
+| Publikimi i artikullit | Statusi ndryshon nga Draft në Published | PASS |
+
+### 5.2. Personalization & Recommendations – Meneta Zenelaj
+
+| Skenari | Rezultati i vëzhguar | Statusi |
+|---|---|---|
+| Autentikimi si lexuese | Hapet llogaria e lexueses Amelia | PASS |
+| Gjenerimi i rekomandimeve | Shfaqen rekomandimet e personalizuara | PASS |
+| Shfaqja e përputhshmërisë | Paraqiten përqindjet e përputhjes | PASS |
+| Shpjegimi i rekomandimeve | Paraqiten arsyet e rekomandimit të artikujve | PASS |
+| Ndryshimi i interesave | Artikujt Fashion marrin përparësi pas përditësimit | PASS |
+| Ndryshimi i llojit të lëkurës | Preferenca e re Oily skin shfaqet në profilin e rekomandimeve | PASS |
+| Ndryshimi i buxhetit | Përditësimi u konfirmua gjatë testimit manual | PASS |
+| Krijimi i koleksionit | Krijohet një koleksion personal | PASS |
+| Ruajtja e artikullit | Artikulli The 2026 Capsule Wardrobe ruhet në koleksion | PASS |
+| Shfaqja e koleksionit | Shfaqet artikulli dhe data e ruajtjes | PASS |
+| Largimi i artikullit | Koleksioni shfaq 0 artikuj dhe gjendjen bosh | PASS |
+
+## 6. Testimi i performancës
+
+Testimi fillestar i performancës është realizuar më 22 dhjetor 2026 për kërkesën NFR01 dhe skenarët QS01 dhe QS03.
+
+Komanda:
+
+```bash
+php tests/Performance/measure.php
+```
+
+Parametrat e testimit:
+
+- 1.000 artikuj të publikuar.
+- Rreth 400 fjalë për artikull.
+- 20 kërkesa për secilin skenar.
+- Kufiri i përcaktuar: 2.000 ms.
+
+| Skenari | Mediana | Mesatarja | Maksimumi |
 |---|---:|---:|---:|
-| Kërkim me fjalë, faqe HTML | 25,3 ms | 25,9 ms | 30,1 ms |
-| Sugjerimet e kërkimit, JSON | 23,6 ms | 24,3 ms | 29,8 ms |
-| Filtrim sipas kategorisë, faqe HTML | 3,9 ms | 4,1 ms | 5,0 ms |
-| Gjenerim, renditje dhe ruajtje e rekomandimeve | 40,2 ms | 41,8 ms | 67,6 ms |
-| Faqja *For You* me rezultate të ruajtura | 47,9 ms | 47,9 ms | 68,9 ms |
+| Kërkimi me fjalë kyçe | 25.3 ms | 25.9 ms | 30.1 ms |
+| Sugjerimet e kërkimit në JSON | 23.6 ms | 24.3 ms | 29.8 ms |
+| Filtrimi sipas kategorisë | 3.9 ms | 4.1 ms | 5.0 ms |
+| Gjenerimi, renditja dhe ruajtja e rekomandimeve | 40.2 ms | 41.8 ms | 67.6 ms |
+| Faqja For You me rekomandime të ruajtura | 47.9 ms | 47.9 ms | 68.9 ms |
 
-**Kufijtë e matjes:** një përdorues në të njëjtën kohë, databaza në të njëjtin kompjuter, pa rrjetin dhe pa kohën që i duhet browser-it për vizatim. Në kompjuterin tuaj numrat do të jenë të tjerë; ekzekutoni komandën dhe shkruani rezultatet tuaja.
+Të gjitha matjet e realizuara në këtë mjedis janë nën kufirin e përcaktuar prej 2.000 ms.
 
-## 3. Kontrolli në browser
+Megjithatë, matjet përfaqësojnë përpunimin lokal me një përdorues, pa përfshirë vonesën e rrjetit dhe kohën e renderimit në browser.
 
-| Kontrolli | Rezultati |
+Matjet e performancës nuk janë përsëritur gjatë testimit përfundimtar në Windows. Prandaj, rezultatet nuk duhet të interpretohen si garanci për performancën në një mjedis prodhimi.
+
+## 7. Testimi i ndërfaqes dhe sigurisë
+
+Kontrollet e mëposhtme janë dokumentuar gjatë testimit fillestar më 22 dhjetor 2026.
+
+| Kontrolli | Rezultati i raportuar |
 |---|---|
-| Të gjitha lidhjet, si vizitore (98 faqe), Reader (100) dhe Editor (142), me Apache në nëndosje | Asnjë lidhje e prishur, asnjë paralajmërim PHP, asnjë gabim JavaScript, asnjë foto e prishur. Një lidhje te *Privacy* çonte editoren te një faqe e ndaluar; u hoq |
-| 30 adresa në 9 gjerësi: 320, 375, 390, 430, 768, 1024, 1280, 1440, 1920 px | Asnjë lëvizje horizontale e padëshiruar |
-| Instalimi me një klik, databazë e re | Funksionon |
-| Draft, ngarkim fotoje, publikim, faqe publike, unpublish, fshirje | Funksionon; `<script>` në tekst shfaqet si tekst |
-| Regjistrim, tri pyetjet, rekomandimet, në madhësi telefoni | Funksionon |
-| Hapja e `.env`, `src/`, `database/schema.sql`, `composer.json` nga browser-i | 404 |
-| axe-core, 21 faqe në 1280 dhe 375 px | Asnjë problem serioz ose kritik; dy vërejtje të moderuara për landmarks u rregulluan |
+| Navigimi si vizitore, lexuese dhe editore | Nuk janë identifikuar lidhje të prishura pas korrigjimit |
+| Responsive Design | Nuk është identifikuar lëvizje horizontale e padëshiruar në gjerësitë e testuara |
+| Instalimi me databazë të re | Funksionon |
+| Draft, ngarkimi i fotografisë, publikimi, unpublish dhe fshirja | Funksionojnë |
+| Regjistrimi dhe konfigurimi i preferencave | Funksionojnë |
+| Mbrojtja e skedarëve të brendshëm | Kërkesat për skedarët e testuar kthejnë HTTP 404 |
+| Kontrolli i përmbajtjes HTML | Përmbajtja e testuar me script shfaqet si tekst |
+| Accessibility Testing me axe-core | Nuk janë raportuar probleme serioze ose kritike pas korrigjimeve |
 
-## 4. Çfarë nuk është verifikuar
+## 8. Kufizimet e testimit
 
-- **Windows me XAMPP**: nuk kishte qasje në një kompjuter të tillë.
-- MySQL 8 dhe MariaDB 10.4 (versioni i XAMPP): skema përdor vetëm mundësi që ekzistojnë edhe aty, por u ekzekutua vetëm në MariaDB 10.11.
-- PHP 8.2: kodi dhe paketat e lejojnë, por testet u ekzekutuan në PHP 8.3.
-- Safari, Firefox dhe telefona realë.
-- Shumë përdorues njëkohësisht dhe testim me përdoruese reale.
+Megjithëse të gjitha testet automatike kanë kaluar me sukses, mbeten disa kufizime:
+
+- PHP 8.2 nuk është testuar drejtpërdrejt.
+- Versioni specifik i databazës së instaluar përmes XAMPP nuk është verifikuar gjatë testimit përfundimtar.
+- Safari dhe Firefox nuk janë testuar drejtpërdrejt.
+- Nuk është realizuar testim me një numër të madh përdoruesish njëkohësisht.
+- Nuk është realizuar testim formal me përdoruese reale.
+- Performanca nuk është matur në një mjedis prodhimi me vonesë rrjeti.
+- Nuk është matur veçmas ndikimi i ndryshimit të çdo rregulli të validimit në mirëmbajtjen e sistemit.
+- Kalimi i testeve të strategjisë së rekomandimeve nuk provon automatikisht çdo skenar të ndryshimit të strategjisë dhe rifreskimit të rekomandimeve të ruajtura.
+
+Këto kufizime përfaqësojnë mundësi për testim dhe përmirësim të mëtejshëm.
+
+## 9. Përfundimi
+
+Testimi i realizuar në dy mjedise të ndryshme konfirmon funksionimin e skenarëve të mbuluar nga testet automatike të sistemit THE EDIT.
+
+Në ekzekutimin përfundimtar janë kaluar me sukses të gjitha 136 testet, me 256 assertions dhe pa asnjë test të dështuar.
+
+Testimi manual ka demonstruar funksionimin e proceseve kryesore të menaxhimit dhe publikimit të përmbajtjes, personalizimit të rekomandimeve dhe organizimit të artikujve në koleksione personale.
+
+Rezultatet mbështesin përputhshmërinë e implementimit me kërkesat funksionale të mbuluara nga testimi dhe ofrojnë evidencë për integrimin ndërmjet moduleve të zhvilluara nga Alina Zenelaj dhe Meneta Zenelaj.
+
+Në bazë të rezultateve të dokumentuara, sistemi konsiderohet funksional për skenarët e testuar dhe i gatshëm për demonstrim akademik, duke marrë parasysh kufizimet e identifikuara.
+
+**Rezultati përfundimtar: PASS – 136/136 automated tests.**
