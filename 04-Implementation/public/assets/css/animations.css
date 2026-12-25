@@ -1,0 +1,19 @@
+@keyframes fade-up { from { opacity: 0; transform: translateY(18px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide-down { from { transform: translateY(-24px); opacity: 0; } }
+@keyframes saved { 40% { transform: scale(1.28); } }
+
+.reveal { animation: fade-up var(--enter) both; }
+.will-reveal { opacity: 0; }
+.hero-slide:not([hidden]) .hero-image { animation: fade 500ms ease both; }
+.hero-slide:not([hidden]) .hero-text { animation: fade-up var(--enter) both; }
+.search-overlay[open] { animation: slide-down var(--open); }
+.save-dialog[open], .toast:not([hidden]) { animation: fade 240ms ease; }
+.user-menu[open] .user-menu-panel { animation: slide-down 200ms ease; }
+.step.is-active { animation: fade-up 300ms ease both; }
+.save-button.just-saved svg { animation: saved 380ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .will-reveal { opacity: 1; }
+}
