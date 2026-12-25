@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php" cacheDirectory=".phpunit.cache" colors="true"
+         failOnWarning="true" failOnNotice="true" failOnDeprecation="true" failOnRisky="true">
+    <testsuites>
+        <!-- Unit tests need no database. The other two use only a database whose name ends in "_test". -->
+        <testsuite name="Unit"><directory>tests/Unit</directory></testsuite>
+        <testsuite name="Integration"><directory>tests/Integration</directory></testsuite>
+        <testsuite name="Feature"><directory>tests/Feature</directory></testsuite>
+    </testsuites>
+    <source><include><directory>src/theedit</directory></include></source>
+</phpunit>
