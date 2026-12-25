@@ -1,4 +1,3 @@
-
 # Detailed Design Document (DDD) – THE EDIT
 
 **Project:** THE EDIT – A Curated Lifestyle Platform for Women  
@@ -125,13 +124,13 @@ These patterns refine internal business behavior without introducing additional 
 
 The refined SAD documentation incorporates these design decisions.
 
-The compatibility of internal same-layer collaborations with the project-specific architectural dependency constraints must be confirmed before implementation.
+The Facade and Strategy patterns are implemented as internal collaborations in the Business Logic Layer. The [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md) describes the architectural dependency rules and documented refinements.
 
 ### 4.3 Domain Model Organization
 
 Domain classes preserve the business entities and relationships established in the Conceptual Model.
 
-The proposed domain package organization is:
+The core domain package organization is:
 
 | Package | Domain Classes |
 |---|---|
@@ -145,7 +144,7 @@ Article and Category remain under the responsibility of the Content Management &
 
 Domain classes represent business information rather than an additional architectural service layer.
 
-The proposed domain package organization must be confirmed jointly before implementation.
+The core domain package organization is reflected in the PHP implementation under `04-Implementation/src/theedit/`. Supporting technical classes and attributes introduced during development are recorded in the implementation documentation.
 
 ## 5. Detailed Design Documentation Structure
 
@@ -258,7 +257,7 @@ The article lifecycle includes:
 - Unpublished.
 - Deleted.
 
-Under Validation and Validated may represent temporary processing states rather than independently persisted article statuses.
+In the implementation, Under Validation and Validated are temporary processing states within the publication transaction. If validation fails, the previous stable state is restored.
 
 ### 7.2 Personalization States
 
@@ -276,7 +275,7 @@ These states describe an individual recommendation generation request rather tha
 
 ## 8. Operation Specifications
 
-Operation specifications define the expected behavior of selected business classes before implementation.
+Operation specifications define the expected behavior of selected business classes and provide a basis for verifying the implemented operations.
 
 Each specification includes:
 
@@ -313,7 +312,7 @@ The selected operations establish expected editorial behavior, authorization req
 
 The selected operations establish the expected recommendation workflow, strategy configuration and ranking behavior.
 
-The proposed test cases describe planned verification rather than completed testing.
+The operation signatures above use UML-style notation: in PHP, integer parameters use `int` and typed lists are represented by `array` with PHPDoc element types. The implemented matchAndRankArticles operation is private and is tested through generateRecommendations. Executed test evidence is documented separately in the [Testing Report](../04-Implementation/docs/testing-report.md).
 
 ## 9. Design Patterns
 
@@ -362,13 +361,14 @@ PreferenceBasedStrategy evaluates multiple preference criteria, while InterestBa
 
 The pattern allows scoring rules to evolve independently of the main recommendation generation workflow.
 
-### 9.3 Pattern Implementation Requirements
+### 9.3 Pattern Implementation
 
-Both patterns must be represented through actual class relationships and collaborations in the source code.
+Both patterns are represented through actual class relationships and collaborations in the PHP source code.
 
-Their presence in the detailed design documentation alone does not establish successful implementation.
+- [ContentManagementFacade.php](../04-Implementation/src/theedit/content/business/ContentManagementFacade.php) coordinates the editorial services and enforces authorization and validation.
+- [RecommendationEngine.php](../04-Implementation/src/theedit/personalization/business/RecommendationEngine.php) delegates relevance scoring through [RecommendationStrategy.php](../04-Implementation/src/theedit/personalization/business/RecommendationStrategy.php), including the PreferenceBasedStrategy and InterestBasedStrategy implementations.
 
-The final implementation must preserve the responsibilities and interfaces of the documented pattern participants.
+The implementation preserves the core pattern roles, with implementation-specific refinements documented in the [Design Patterns](../04-Implementation/docs/design-patterns.md) and [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md) documents.
 
 ## 10. Inter-Module Collaboration
 
@@ -419,7 +419,7 @@ CollectionManagementService remains responsible for collection ownership verific
 
 Only published articles may be included in new recommendations or added as new saved articles.
 
-The treatment of existing saved article and recommendation references after article unpublication or deletion remains subject to a joint design decision.
+The implementation uses soft deletion for articles. Unpublished and deleted articles are not returned through IPublishedContent and are excluded from displayed recommendations and saved articles. Existing saved references are retained in storage to preserve relational integrity. The RecommendationEngine filters stored recommendations against currently published articles before displaying them.
 
 ## 11. System Package Organization
 
@@ -453,9 +453,9 @@ The system package structure combines functional modularization with architectur
 | theedit.shared.domain | Common User domain class. |
 | theedit.shared.configuration | System configuration and component integration. |
 
-The detailed shared security and configuration classes will be confirmed according to the selected implementation technology.
+The PHP shared packages include User, UserRepository, AuthenticationService, AuthorizationService, AuthenticationUI, Database, ComponentFactory and Application, supporting shared authentication, authorization, data access, configuration and integration.
 
-The complete proposed package organization is documented in the System Package Structure document.
+The design package organization is documented in the System Package Structure document; implementation-specific classes and deviations are described in the [Implementation Documentation](../04-Implementation/docs/implementation.md).
 
 ## 12. Requirements Traceability
 
@@ -496,7 +496,7 @@ Detailed mappings between requirements, classes and operations are provided in t
 | NFR07 | Scalability | Separation of content retrieval, persistence and recommendation processing. |
 | NFR08 | Testability | Independently testable business operations and design pattern participants. |
 
-These contributions represent expected design benefits rather than verified implementation results.
+These contributions describe the design support for each quality attribute. Implementation evidence and limitations are recorded in the [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md) and [Testing Report](../04-Implementation/docs/testing-report.md).
 
 ### 12.3 Quality Attribute Scenarios
 
@@ -507,9 +507,7 @@ These contributions represent expected design benefits rather than verified impl
 | QS03 | Performance | Alina Zenelaj | Search and filter published articles within two seconds under defined prototype conditions. |
 | QS04 | Maintainability | Alina Zenelaj | Introduce a validation rule using existing article information within four working hours without modifying presentation or recommendation components. |
 
-The quality scenarios must be evaluated during implementation and testing.
-
-Performance results and successful regression testing have not yet been established.
+The [Testing Report](../04-Implementation/docs/testing-report.md) records local application-side performance measurements with 1,000 published articles and 20 requests per scenario. The reported maximum response times are approximately 69 ms for recommendations and 30 ms for search; network and browser rendering are excluded. These results provide partial evidence for QS01 and QS03. QS02 requires a documented rule-change regression run, and QS04 requires a timed validation-rule exercise. Final verification should also cover stored recommendation refresh after a strategy change.
 
 ## 13. Design Rationale and Terminology
 
@@ -534,7 +532,7 @@ The Design Rationale document explains the main design decisions of THE EDIT.
 
 Each decision documents the problem, alternatives, selected solution, rationale and relevant trade-offs.
 
-The document also identifies outstanding design decisions and expected quality attribute contributions.
+The document identifies design decisions and expected quality attribute contributions; implementation refinements and remaining verification activities are documented in the implementation phase.
 
 ### 13.2 Technical Glossary
 
@@ -556,7 +554,7 @@ Consistent terminology supports communication between both team members and redu
 
 ## 14. Consistency Between Design Models
 
-The detailed design establishes a connection between the Conceptual Model, SAD and planned implementation.
+The detailed design establishes a connection between the Conceptual Model, SAD and the implemented application.
 
 | Design Phase | Main Representation |
 |---|---|
@@ -574,7 +572,7 @@ The detailed design introduced the following refinements:
 - Internal refinement of RecommendationEngine through the Strategy pattern.
 - Identification of CollectionManagementService as an additional IPublishedContent consumer.
 - Consistent published content interface contracts.
-- Proposed domain package locations and ownership.
+- Domain package locations and ownership.
 - Detailed functional requirement mappings.
 - Detailed quality requirement and scenario mappings.
 - Operation contracts with preconditions and postconditions.
@@ -589,7 +587,7 @@ These refinements are reflected in the updated SAD and DDD documentation.
 | Domain attributes and relationships preserved | Documented |
 | SAD components mapped to detailed classes | Documented |
 | System package structure defined | Documented |
-| Domain package organization proposed | Documented |
+| Domain package organization | Documented and reflected in implementation |
 | Detailed DeSCRIPTR specifications provided | Documented |
 | Operation specifications provided for both modules | Documented |
 | Facade pattern represented in detailed design | Documented |
@@ -601,12 +599,12 @@ These refinements are reflected in the updated SAD and DDD documentation.
 | Design rationale and glossary provided | Documented |
 | Final architectural consistency verification | Pending |
 | Repository links and diagram availability | Pending verification |
-| Implementation consistency | Pending implementation |
-| Functional and quality attribute verification | Pending testing |
+| Implementation consistency | Implementation mapping documented; final consistency review pending |
+| Functional and quality attribute verification | Test results documented; final verification pending |
 
 The status Documented indicates that the corresponding design element is represented in the project documentation.
 
-It does not indicate completed implementation, successful testing or final approval.
+Documentation alone does not establish successful testing or final approval. Implementation and test evidence are recorded separately in the implementation documentation.
 
 ## 15. Related Documentation
 
@@ -630,6 +628,15 @@ It does not indicate completed implementation, successful testing or final appro
 
 - [THE EDIT – Main Project README](https://github.com/alinazenelajj09-commits/TheEdit/blob/main/README.md)
 
+### 15.4 Software Implementation
+
+- [Implementation Overview](../04-Implementation/README.md)
+- [Implementation Documentation](../04-Implementation/docs/implementation.md)
+- [Requirements Mapping](../04-Implementation/docs/requirements-mapping.md)
+- [Design Patterns](../04-Implementation/docs/design-patterns.md)
+- [Database Documentation](../04-Implementation/docs/database.md)
+- [Testing Report](../04-Implementation/docs/testing-report.md)
+
 ## 16. Development Status
 
 | Project Phase | Status |
@@ -637,48 +644,38 @@ It does not indicate completed implementation, successful testing or final appro
 | Conceptual Model | Documented |
 | Software Architecture Design | Documented and refined |
 | Detailed Design Document | Documented – final review pending |
-| Object-Oriented Implementation | Planned |
-| System Integration | Planned |
-| Functional Testing | Planned |
-| Quality Attribute Evaluation | Planned |
+| Object-Oriented Implementation | Implemented in PHP |
+| System Integration | Implemented; integration tests documented |
+| Functional Testing | Results documented; final test run pending |
+| Quality Attribute Evaluation | Partial evidence documented; full acceptance checks pending |
 
-The detailed design documentation has been prepared for both functional modules.
+The detailed design documentation and object-oriented implementation have been prepared for both functional modules. The implementation uses PHP 8.2+, MySQL/MariaDB, HTML, CSS and JavaScript without a framework.
 
-The next stage consists of final model verification, confirmation of outstanding design decisions and preparation for implementation.
+### 16.1 Implementation Decisions
 
-### 16.1 Outstanding Design Decisions
-
-| Topic | Required Action |
+| Topic | Implemented Decision |
 |---|---|
-| Domain package organization | Jointly confirm proposed package locations and dependencies. |
-| Architectural dependency constraints | Confirm internal Facade and Strategy collaborations against the project-specific layered architecture rule. |
-| Article deletion and unpublication policy | Define the treatment of existing recommendation and saved article references. |
-| Recommendation configuration | Confirm scoring criteria, weights, normalization rules and default strategy. |
-| Implementation technologies | Select the programming language, framework and database. |
-| Shared security components | Define detailed authentication and authorization mechanisms. |
-| Persistence consistency | Establish database relationships, integrity constraints and transaction boundaries. |
-| Performance evaluation | Confirm datasets, workloads and testing conditions. |
-| Final documentation verification | Verify repository links, diagrams and consistency between design models. |
+| Domain package organization | Core content, personalization and shared packages follow the documented structure, with technical additions described in the implementation mapping. |
+| Architectural dependency constraints | Internal Facade and Strategy collaborations coordinate business logic; presentation accesses business services rather than repositories. |
+| Article deletion and unpublication policy | Soft deletion preserves stored references, while unpublished and deleted articles are excluded from displayed content. |
+| Recommendation configuration | PreferenceBasedStrategy uses weights of 50% interest/category, 30% skin type and 20% budget, normalized over applicable criteria. InterestBasedStrategy is available as an alternative. |
+| Implementation technologies | PHP 8.2+, MySQL/MariaDB, HTML, CSS and JavaScript. |
+| Shared security components | AuthenticationService, AuthorizationService, session handling, role and ownership checks, password hashing and CSRF protection. |
+| Persistence consistency | Relational schema with foreign keys, unique constraints and transaction-based workflows. |
 
-These decisions must be coordinated between both team members before the corresponding functionality is implemented.
+### 16.2 Final Verification
 
-### 16.2 Implementation Preparation
+The [Testing Report](../04-Implementation/docs/testing-report.md) reports 136 tests and 256 assertions with successful results on 22 December 2026 in its documented environment.
 
-The implementation phase must preserve:
+The remaining activities are:
 
-- The selected Three-Layer Architecture.
-- The responsibilities of both functional modules.
-- The agreed system package structure.
-- The conceptual domain entities and relationships.
-- The detailed class responsibilities and operation contracts.
-- The Facade and Strategy design patterns.
-- The IPublishedContent interface contract.
-- Shared authentication and authorization requirements.
-- Functional and non-functional requirements.
+- Verify consistency between diagrams, operation specifications and the final source code.
+- Re-run automated tests on the final repository revision and record the results.
+- Verify Windows/XAMPP installation and the primary reader and editor workflows.
+- Complete end-to-end performance measurement and the remaining QS02 and QS04 acceptance checks.
+- Verify stored recommendation refresh after changing the scoring strategy.
 
-Each team member must contribute to the implementation of their assigned functional module through identifiable Git commits.
-
-Shared functionality and integration activities must be coordinated between both team members.
+Shared verification and integration activities should be coordinated between both team members.
 
 ## 17. Conclusion
 
@@ -692,7 +689,4 @@ The IPublishedContent interface enables controlled collaboration between both fu
 
 The documented operation specifications, model mappings, design rationale and quality attribute scenarios provide a structured foundation for implementation and testing.
 
-Following final consistency verification and confirmation of the outstanding design decisions, the project can proceed to object-oriented implementation.
-
-The achievement of functional and quality requirements will be evaluated through subsequent implementation, integration and testing.
-
+The PHP implementation realizes the two functional modules, shared components, inter-module contract and object-oriented design patterns. Implementation deviations are documented in the requirements mapping. Final consistency and quality-attribute verification remain necessary before academic submission.
